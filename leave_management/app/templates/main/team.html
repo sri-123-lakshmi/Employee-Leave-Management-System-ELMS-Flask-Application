@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Team Overview</h2>
+    {% if team_stats %}
+        <div class="row">
+            {% for stat in team_stats %}
+                <div class="col-md-6 mb-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <strong>{{ stat.member.full_name }}</strong> ({{ stat.member.department }})
+                        </div>
+                        <div class="card-body">
+                            <h5>Recent Leave Requests</h5>
+                            <ul>
+                                {% for req in stat.recent_requests %}
+                                    <li>{{ req.leave_type }}: {{ req.status }} ({{ req.applied_on.strftime('%b %d, %Y') }})</li>
+                                {% else %}
+                                    <li>No recent requests.</li>
+                                {% endfor %}
+                            </ul>
+                            <h5>Leave Balances</h5>
+                            <ul>
+                                {% for bal in stat.leave_balances %}
+                                    <li>{{ bal.leave_type }}: {{ bal.used_days }}/{{ bal.total_days }}</li>
+                                {% else %}
+                                    <li>No leave balance data.</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No team members found.</p>
+    {% endif %}
+</div>
+{% endblock %}

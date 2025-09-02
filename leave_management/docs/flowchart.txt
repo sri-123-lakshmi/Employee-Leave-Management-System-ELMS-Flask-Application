@@ -1,0 +1,35 @@
+Leave Approval Flow (ASCII)
+
+Employee
+  |
+  v
+[Apply for Leave]
+  |
+  v
+[Server] --> validate & create LeaveRequest (Pending)
+  |
+  v
+Check: Manager assigned?
+  |yes                        |no
+  v                           v
+[Notify Manager]           [Notify Admin]
+  |                           |
+  v                           v
+[Manager Reviews]         [Admin Reviews]
+  |                         |
+  |--approve-->[Approved]   |--approve-->[Approved]
+  |             |                   |
+  |             v                   v
+  |      Update LeaveBalance    Update LeaveBalance
+  |             |                   |
+  |             v                   v
+  |      Create AuditLog        Create AuditLog
+  |             |                   |
+  |             v                   v
+  +--reject-->[Rejected]       +--reject-->[Rejected]
+
+Notifications are sent to the employee after approval/rejection.
+
+Notes:
+- Admin can act on any request.
+- Approvals update leave balances and write audit logs.

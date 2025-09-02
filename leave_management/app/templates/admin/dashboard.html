@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-shield-alt me-2"></i>Admin Dashboard</h1>
+                <div class="text-muted">
+                    <i class="fas fa-crown me-1"></i>Administrator Panel
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card card-stat text-white h-100" style="background: linear-gradient(45deg, #007bff, #0056b3);">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title">Total Users</h5>
+                            <h2 class="mb-0">{{ stats.total_users }}</h2>
+                            <small class="opacity-75">{{ stats.active_users }} active</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-users fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card card-stat text-white h-100" style="background: linear-gradient(45deg, #28a745, #20c997);">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title">Total Requests</h5>
+                            <h2 class="mb-0">{{ stats.total_requests }}</h2>
+                            <small class="opacity-75">All time</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-file-alt fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card card-stat text-white h-100" style="background: linear-gradient(45deg, #ffc107, #fd7e14);">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title">Pending</h5>
+                            <h2 class="mb-0">{{ stats.pending_requests }}</h2>
+                            <small class="opacity-75">Awaiting approval</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-clock fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card card-stat text-white h-100" style="background: linear-gradient(45deg, #17a2b8, #138496);">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h5 class="card-title">Approved</h5>
+                            <h2 class="mb-0">{{ stats.approved_requests }}</h2>
+                            <small class="opacity-75">Total approved</small>
+                        </div>
+                        <div class="align-self-center">
+                            <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content Row -->
+    <div class="row">
+        <!-- Recent Activity -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Activity
+                    </h5>
+                    <a href="{{ url_for('admin.audit_logs') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-eye me-1"></i>View All Logs
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if recent_logs %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Action</th>
+                                        <th>Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for log in recent_logs %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ log.user.full_name }}</strong>
+                                                <br><small class="text-muted">{{ log.user.username }}</small>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info">{{ log.action }}</span>
+                                                {% if log.details %}
+                                                    <br><small class="text-muted">{{ log.details[:50] }}{% if log.details|length > 50 %}...{% endif %}</small>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <small>{{ log.timestamp.strftime('%b %d, %Y at %I:%M %p') }}</small>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-history fa-3x mb-3"></i>
+                            <p>No recent activity found.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('admin.add_user') }}" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-2"></i>Add New User
+                        </a>
+                        <a href="{{ url_for('admin.users') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-users me-2"></i>Manage Users
+                        </a>
+                        <a href="{{ url_for('admin.leave_balances') }}" class="btn btn-outline-success">
+                            <i class="fas fa-chart-pie me-2"></i>Leave Balances
+                        </a>
+                        <a href="{{ url_for('admin.reports') }}" class="btn btn-outline-info">
+                            <i class="fas fa-chart-bar me-2"></i>Generate Reports
+                        </a>
+                        <a href="{{ url_for('leave.requests') }}" class="btn btn-outline-warning">
+                            <i class="fas fa-tasks me-2"></i>Pending Approvals
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- System Info -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>System Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless table-sm">
+                        <tr>
+                            <th>Version:</th>
+                            <td>ELMS v1.0</td>
+                        </tr>
+                        <tr>
+                            <th>Environment:</th>
+                            <td><span class="badge bg-success">Development</span></td>
+                        </tr>
+                        <tr>
+                            <th>Database:</th>
+                            <td>SQLite</td>
+                        </tr>
+                        <tr>
+                            <th>Last Backup:</th>
+                            <td><small class="text-muted">Not configured</small></td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Statistics Charts Row -->
+    <div class="row">
+        <!-- Monthly Statistics -->
+        {% if monthly_stats %}
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Monthly Leave Requests
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Requests</th>
+                                    <th>Total Days</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in monthly_stats %}
+                                    <tr>
+                                        <td>{{ stat.month }}</td>
+                                        <td>{{ stat.total_requests }}</td>
+                                        <td>{{ stat.total_days or 0 }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Department Statistics -->
+        {% if dept_stats %}
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-building me-2"></i>Department-wise Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Requests</th>
+                                    <th>Total Days</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for stat in dept_stats %}
+                                    <tr>
+                                        <td>{{ stat.department or 'Unassigned' }}</td>
+                                        <td>{{ stat.total_requests }}</td>
+                                        <td>{{ stat.total_days or 0 }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

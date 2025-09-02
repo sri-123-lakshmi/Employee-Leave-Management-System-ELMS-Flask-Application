@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-list me-2"></i>My Leave Requests</h1>
+                <a href="{{ url_for('leave.apply') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>Apply for Leave
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    {% if requests.items %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Dates</th>
+                                        <th>Days</th>
+                                        <th>Status</th>
+                                        <th>Applied</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for request in requests.items %}
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-info">{{ request.leave_type }}</span>
+                                                {% if request.is_emergency %}
+                                                    <span class="badge bg-warning">Emergency</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {{ request.start_date.strftime('%b %d') }} - 
+                                                {{ request.end_date.strftime('%b %d, %Y') }}
+                                            </td>
+                                            <td>{{ request.total_days }}</td>
+                                            <td>
+                                                {% set status_class = {
+                                                    'Pending': 'warning',
+                                                    'Approved': 'success',
+                                                    'Rejected': 'danger',
+                                                    'Cancelled': 'secondary'
+                                                } %}
+                                                <span class="badge bg-{{ status_class[request.status] }}">
+                                                    {{ request.status }}
+                                                </span>
+                                            </td>
+                                            <td>{{ request.applied_on.strftime('%b %d, %Y') }}</td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    {% if request.can_be_edited %}
+                                                        <a href="{{ url_for('leave.edit', request_id=request.id) }}" 
+                                                           class="btn btn-outline-primary" title="Edit">
+                                                            <i class="fas fa-edit"></i>
+                                                        </a>
+                                                    {% endif %}
+                                                    {% if request.can_be_cancelled %}
+                                                        <a href="{{ url_for('leave.cancel', request_id=request.id) }}" 
+                                                           class="btn btn-outline-danger" title="Cancel"
+                                                           onclick="return confirm('Are you sure you want to cancel this request?')">
+                                                            <i class="fas fa-times"></i>
+                                                        </a>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        {% if requests.pages > 1 %}
+                            <nav aria-label="Leave requests pagination">
+                                <ul class="pagination justify-content-center">
+                                    {% if requests.has_prev %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('leave.my_requests', page=requests.prev_num) }}">Previous</a>
+                                        </li>
+                                    {% endif %}
+                                    
+                                    {% for page_num in requests.iter_pages() %}
+                                        {% if page_num %}
+                                            {% if page_num != requests.page %}
+                                                <li class="page-item">
+                                                    <a class="page-link" href="{{ url_for('leave.my_requests', page=page_num) }}">{{ page_num }}</a>
+                                                </li>
+                                            {% else %}
+                                                <li class="page-item active">
+                                                    <span class="page-link">{{ page_num }}</span>
+                                                </li>
+                                            {% endif %}
+                                        {% else %}
+                                            <li class="page-item disabled">
+                                                <span class="page-link">...</span>
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    {% if requests.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('leave.my_requests', page=requests.next_num) }}">Next</a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-inbox fa-4x mb-3"></i>
+                            <h4>No Leave Requests Found</h4>
+                            <p>You haven't submitted any leave requests yet.</p>
+                            <a href="{{ url_for('leave.apply') }}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Apply for Your First Leave
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

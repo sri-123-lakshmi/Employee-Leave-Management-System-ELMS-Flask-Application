@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1100" viewBox="0 0 900 1100">
+  <style>
+    .node { fill: #f8f9fa; stroke: #444; stroke-width: 1.5; rx: 6; }
+    .title { font: bold 16px sans-serif; }
+    .text { font: 14px sans-serif; }
+    .small { font: 12px sans-serif; fill: #555; }
+    .arrow { stroke: #333; stroke-width: 2; fill: none; marker-end: url(#arrowhead); }
+  </style>
+  <defs>
+    <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#333" />
+    </marker>
+  </defs>
+
+  <text x="30" y="28" class="title">Leave Approval Flow (visual)</text>
+
+  <!-- Nodes -->
+  <rect x="60" y="60" width="220" height="50" class="node"/>
+  <text x="170" y="92" text-anchor="middle" class="text">Employee logs in</text>
+
+  <rect x="340" y="60" width="220" height="50" class="node"/>
+  <text x="450" y="92" text-anchor="middle" class="text">Apply for Leave</text>
+
+  <rect x="340" y="150" width="220" height="60" class="node"/>
+  <text x="450" y="180" text-anchor="middle" class="text">Server: validate &amp; create LeaveRequest (Pending)</text>
+
+  <rect x="60" y="260" width="260" height="50" class="node"/>
+  <text x="190" y="292" text-anchor="middle" class="text">Manager assigned?</text>
+
+  <!-- Manager path -->
+  <rect x="360" y="260" width="220" height="50" class="node"/>
+  <text x="470" y="292" text-anchor="middle" class="text">Notify Manager</text>
+
+  <rect x="360" y="340" width="220" height="50" class="node"/>
+  <text x="470" y="372" text-anchor="middle" class="text">Manager reviews</text>
+
+  <rect x="360" y="420" width="220" height="50" class="node"/>
+  <text x="470" y="452" text-anchor="middle" class="text">Approved</text>
+
+  <rect x="360" y="490" width="260" height="50" class="node"/>
+  <text x="490" y="522" text-anchor="middle" class="text">Update LeaveBalance</text>
+
+  <rect x="360" y="560" width="260" height="50" class="node"/>
+  <text x="490" y="592" text-anchor="middle" class="text">Create AuditLog</text>
+
+  <rect x="360" y="630" width="260" height="50" class="node"/>
+  <text x="490" y="662" text-anchor="middle" class="text">Notify Employee</text>
+
+  <!-- Rejected branch (from manager reviews) -->
+  <rect x="620" y="420" width="200" height="50" class="node"/>
+  <text x="720" y="452" text-anchor="middle" class="text">Rejected</text>
+
+  <rect x="620" y="490" width="200" height="50" class="node"/>
+  <text x="720" y="522" text-anchor="middle" class="text">Create AuditLog</text>
+
+  <rect x="620" y="560" width="200" height="50" class="node"/>
+  <text x="720" y="592" text-anchor="middle" class="text">Notify Employee</text>
+
+  <!-- No-manager path -->
+  <rect x="60" y="340" width="220" height="50" class="node"/>
+  <text x="170" y="372" text-anchor="middle" class="text">Notify Admin</text>
+
+  <rect x="60" y="420" width="220" height="50" class="node"/>
+  <text x="170" y="452" text-anchor="middle" class="text">Admin reviews</text>
+
+  <!-- Arrows -->
+  <path class="arrow" d="M280,85 L340,85" />
+  <path class="arrow" d="M450,110 L450,150" />
+  <path class="arrow" d="M450,210 L450,260" />
+  <path class="arrow" d="M200,310 L360,310" />
+  <path class="arrow" d="M470,310 L470,340" />
+  <path class="arrow" d="M470,392 L470,420" />
+  <path class="arrow" d="M470,472 L470,490" />
+  <path class="arrow" d="M470,542 L470,560" />
+  <path class="arrow" d="M470,612 L470,630" />
+
+  <path class="arrow" d="M460,365 L620,365" stroke-dasharray="4 2" />
+  <path class="arrow" d="M580,420 L620,420" />
+  <path class="arrow" d="M720,470 L720,490" />
+
+  <path class="arrow" d="M200,310 L200,340" />
+  <path class="arrow" d="M170,390 L170,420" />
+  <path class="arrow" d="M270,420 L360,420" stroke-dasharray="4 2" />
+
+  <!-- Labels for decision branches -->
+  <text x="270" y="300" class="small">Yes</text>
+  <text x="150" y="300" class="small">No</text>
+
+  <!-- Footer notes -->
+  <text x="30" y="1020" class="small">Notes: Admin can act on any request. Approvals update balances and write audit logs.</text>
+</svg>

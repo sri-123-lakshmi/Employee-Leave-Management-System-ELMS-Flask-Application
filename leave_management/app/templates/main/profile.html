@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-user me-2"></i>My Profile</h1>
+                <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- User Information -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-id-card me-2"></i>Personal Information
+                    </h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-user-circle fa-5x text-muted"></i>
+                    </div>
+                    <h4>{{ current_user.full_name }}</h4>
+                    <p class="text-muted mb-3">{{ current_user.role }}</p>
+                    
+                    <table class="table table-borderless">
+                        <tr>
+                            <th>Username:</th>
+                            <td>{{ current_user.username }}</td>
+                        </tr>
+                        <tr>
+                            <th>Email:</th>
+                            <td>{{ current_user.email }}</td>
+                        </tr>
+                        <tr>
+                            <th>Department:</th>
+                            <td>{{ current_user.department or 'Not assigned' }}</td>
+                        </tr>
+                        {% if current_user.manager %}
+                        <tr>
+                            <th>Manager:</th>
+                            <td>{{ current_user.manager.full_name }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <th>Member Since:</th>
+                            <td>{{ current_user.created_at.strftime('%B %Y') }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Leave Statistics -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>Leave Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if leave_stats %}
+                        {% for stat in leave_stats %}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-info">{{ stat.status }}</span>
+                                    <span><strong>{{ stat.count }}</strong> requests</span>
+                                </div>
+                                {% if stat.total_days %}
+                                    <small class="text-muted">{{ stat.total_days }} total days</small>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted">
+                            <i class="fas fa-chart-pie fa-3x mb-3"></i>
+                            <p>No leave requests yet.</p>
+                            <a href="{{ url_for('leave.apply') }}" class="btn btn-primary btn-sm">
+                                Apply for Leave
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Leave Balances -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-check me-2"></i>Leave Balances ({{ leave_balances[0].year if leave_balances else 'Current Year' }})
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if leave_balances %}
+                        {% for balance in leave_balances %}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong>{{ balance.leave_type }}</strong>
+                                    <span class="text-muted">{{ balance.remaining_days }} / {{ balance.total_days }}</span>
+                                </div>
+                                {% set percentage = (balance.remaining_days / balance.total_days * 100) if balance.total_days > 0 else 0 %}
+                      <div class="progress" style="height: 10px;">
+                          <div class="progress-bar {% if percentage > 60 %}bg-success{% elif percentage > 30 %}bg-warning{% else %}bg-danger{% endif %}"
+                             role="progressbar"
+                             aria-valuenow="{{ percentage|int }}"
+                             aria-valuemin="0"
+                             aria-valuemax="100"
+                             data-percentage="{{ percentage|int }}"
+                             style="width: 0%;"></div>
+                      </div>
+                                <small class="text-muted">{{ balance.used_days }} days used</small>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted">
+                            <i class="fas fa-calendar-times fa-3x mb-3"></i>
+                            <p>No leave balances configured.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Activity -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_logs %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Action</th>
+                                        <th>Details</th>
+                                        <th>Timestamp</th>
+                                        <th>IP Address</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for log in recent_logs %}
+                                        <tr>
+                                            <td>
+                                                <span class="badge bg-info">{{ log.action }}</span>
+                                            </td>
+                                            <td>
+                                                {% if log.details %}
+                                                    {{ log.details }}
+                                                {% else %}
+                                                    <span class="text-muted">No details</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <small>{{ log.timestamp.strftime('%b %d, %Y at %I:%M %p') }}</small>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">{{ log.ip_address or 'Unknown' }}</small>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-history fa-3x mb-3"></i>
+                            <p>No recent activity found.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{# Small script to apply progress bar widths from data attributes to avoid Jinja in CSS values #}
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.progress-bar[data-percentage]').forEach(function(el){
+        var pct = parseInt(el.getAttribute('data-percentage') || '0', 10);
+        if (!isNaN(pct)) {
+            el.style.width = pct + '%';
+            el.setAttribute('aria-valuenow', pct);
+        }
+    });
+});
+</script>
+{% endblock %}

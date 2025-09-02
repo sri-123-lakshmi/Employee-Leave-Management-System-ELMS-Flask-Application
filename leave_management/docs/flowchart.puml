@@ -1,0 +1,27 @@
+@startuml
+title Leave Approval Flow
+
+start
+:Employee logs in;
+:Employee applies for leave (fill form);
+:Server validates & saves LeaveRequest (status = Pending);
+if (Employee has manager?) then (yes)
+  :Notify Manager of pending request;
+  :Manager reviews request;
+  if (Manager approves?) then (approved)
+    :Set LeaveRequest.status = Approved;
+    :Update LeaveBalance (used_days += days);
+    :Create AuditLog (approval);
+    :Notify Employee (approved);
+  else (rejected)
+    :Set LeaveRequest.status = Rejected;
+    :Create AuditLog (rejection);
+    :Notify Employee (rejected);
+  endif
+else (no manager)
+  :Notify Admin for review;
+  :Admin reviews and approves/rejects (same flow as above);
+endif
+stop
+
+@enduml

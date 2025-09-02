@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-users me-2"></i>User Management</h1>
+                <a href="{{ url_for('admin.add_user') }}" class="btn btn-primary">
+                    <i class="fas fa-user-plus me-1"></i>Add New User
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Search and Filter -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" class="row g-3">
+                        <div class="col-md-4">
+                            <label for="search" class="form-label">Search Users</label>
+                            <input type="text" name="search" id="search" class="form-control" 
+                                   value="{{ search }}" placeholder="Name, username, or email">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="role" class="form-label">Role</label>
+                            <select name="role" id="role" class="form-select">
+                                <option value="">All Roles</option>
+                                <option value="Admin" {% if role_filter == 'Admin' %}selected{% endif %}>Admin</option>
+                                <option value="Manager" {% if role_filter == 'Manager' %}selected{% endif %}>Manager</option>
+                                <option value="Employee" {% if role_filter == 'Employee' %}selected{% endif %}>Employee</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="fas fa-search me-1"></i>Search
+                            </button>
+                            <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-1"></i>Clear
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    {% if users.items %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Username</th>
+                                        <th>Email</th>
+                                        <th>Role</th>
+                                        <th>Department</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for user in users.items %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ user.full_name }}</strong>
+                                                {% if user.manager %}
+                                                    <br><small class="text-muted">Manager: {{ user.manager.full_name }}</small>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ user.username }}</td>
+                                            <td>{{ user.email }}</td>
+                                            <td>
+                                                {% set role_class = {
+                                                    'Admin': 'danger',
+                                                    'Manager': 'warning',
+                                                    'Employee': 'info'
+                                                } %}
+                                                <span class="badge bg-{{ role_class[user.role] }}">{{ user.role }}</span>
+                                            </td>
+                                            <td>{{ user.department or 'Not assigned' }}</td>
+                                            <td>
+                                                {% if user.is_active %}
+                                                    <span class="badge bg-success">Active</span>
+                                                {% else %}
+                                                    <span class="badge bg-secondary">Inactive</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <div class="btn-group btn-group-sm">
+                                                    <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" 
+                                                       class="btn btn-outline-primary" title="Edit">
+                                                        <i class="fas fa-edit"></i>
+                                                    </a>
+                                                    <button class="btn btn-outline-info" 
+                                                            data-bs-toggle="modal" 
+                                                            data-bs-target="#userModal{{ user.id }}" title="View Details">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        
+                                        <!-- User Detail Modal -->
+                                        <div class="modal fade" id="userModal{{ user.id }}" tabindex="-1">
+                                            <div class="modal-dialog">
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">User Details - {{ user.full_name }}</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <table class="table table-borderless">
+                                                            <tr>
+                                                                <th>Full Name:</th>
+                                                                <td>{{ user.full_name }}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th>Username:</th>
+                                                                <td>{{ user.username }}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th>Email:</th>
+                                                                <td>{{ user.email }}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th>Role:</th>
+                                                                <td><span class="badge bg-{{ role_class[user.role] }}">{{ user.role }}</span></td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th>Department:</th>
+                                                                <td>{{ user.department or 'Not assigned' }}</td>
+                                                            </tr>
+                                                            {% if user.manager %}
+                                                            <tr>
+                                                                <th>Manager:</th>
+                                                                <td>{{ user.manager.full_name }}</td>
+                                                            </tr>
+                                                            {% endif %}
+                                                            <tr>
+                                                                <th>Member Since:</th>
+                                                                <td>{{ user.created_at.strftime('%B %d, %Y') }}</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <th>Status:</th>
+                                                                <td>
+                                                                    {% if user.is_active %}
+                                                                        <span class="badge bg-success">Active</span>
+                                                                    {% else %}
+                                                                        <span class="badge bg-secondary">Inactive</span>
+                                                                    {% endif %}
+                                                                </td>
+                                                            </tr>
+                                                        </table>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <a href="{{ url_for('admin.edit_user', user_id=user.id) }}" class="btn btn-primary">
+                                                            <i class="fas fa-edit me-1"></i>Edit User
+                                                        </a>
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        {% if users.pages > 1 %}
+                            <nav aria-label="Users pagination">
+                                <ul class="pagination justify-content-center">
+                                    {% if users.has_prev %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('admin.users', page=users.prev_num, search=search, role=role_filter) }}">Previous</a>
+                                        </li>
+                                    {% endif %}
+                                    
+                                    {% for page_num in users.iter_pages() %}
+                                        {% if page_num %}
+                                            {% if page_num != users.page %}
+                                                <li class="page-item">
+                                                    <a class="page-link" href="{{ url_for('admin.users', page=page_num, search=search, role=role_filter) }}">{{ page_num }}</a>
+                                                </li>
+                                            {% else %}
+                                                <li class="page-item active">
+                                                    <span class="page-link">{{ page_num }}</span>
+                                                </li>
+                                            {% endif %}
+                                        {% else %}
+                                            <li class="page-item disabled">
+                                                <span class="page-link">...</span>
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    {% if users.has_next %}
+                                        <li class="page-item">
+                                            <a class="page-link" href="{{ url_for('admin.users', page=users.next_num, search=search, role=role_filter) }}">Next</a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-users fa-4x mb-3"></i>
+                            <h4>No Users Found</h4>
+                            <p>No users match your search criteria.</p>
+                            <a href="{{ url_for('admin.add_user') }}" class="btn btn-primary">
+                                <i class="fas fa-user-plus me-2"></i>Add First User
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

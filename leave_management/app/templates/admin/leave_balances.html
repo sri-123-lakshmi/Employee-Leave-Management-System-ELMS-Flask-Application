@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-calendar-check me-2"></i>Leave Balances</h1>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary">Back to Admin</a>
+    </div>
+
+    {% if leave_balances %}
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Leave Type</th>
+                    <th>Year</th>
+                    <th>Total Days</th>
+                    <th>Used Days</th>
+                    <th>Remaining</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bal in leave_balances %}
+                <tr>
+                    <td>{{ bal.user.full_name if bal.user else 'Unknown' }}</td>
+                    <td>{{ bal.leave_type }}</td>
+                    <td>{{ bal.year }}</td>
+                    <td>{{ bal.total_days }}</td>
+                    <td>{{ bal.used_days }}</td>
+                    <td>{{ (bal.total_days - bal.used_days) }}</td>
+                    <td>
+                        <a href="{{ url_for('admin.edit_balance', balance_id=bal.id) }}" class="btn btn-sm btn-primary">Edit</a>
+                        <a href="{{ url_for('admin.delete_balance', balance_id=bal.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Delete this balance?');">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center text-muted py-5">
+        <p>No leave balances found.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

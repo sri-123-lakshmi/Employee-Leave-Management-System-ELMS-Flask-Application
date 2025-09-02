@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-plus-circle me-2"></i>Apply for Leave</h1>
+                <a href="{{ url_for('leave.my_requests') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-list me-1"></i>My Requests
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Leave Request Form</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.leave_type.label(class="form-label") }}
+                                {{ form.leave_type(class="form-select" + (" is-invalid" if form.leave_type.errors else "")) }}
+                                {% for error in form.leave_type.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="form-check mt-4">
+                                    {{ form.is_emergency(class="form-check-input") }}
+                                    {{ form.is_emergency.label(class="form-check-label") }}
+                                    <small class="form-text text-muted d-block">Check if this is an emergency leave</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.start_date.label(class="form-label") }}
+                                {{ form.start_date(class="form-control" + (" is-invalid" if form.start_date.errors else "")) }}
+                                {% for error in form.start_date.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.end_date.label(class="form-label") }}
+                                {{ form.end_date(class="form-control" + (" is-invalid" if form.end_date.errors else "")) }}
+                                {% for error in form.end_date.errors %}
+                                    <div class="invalid-feedback">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            {{ form.reason.label(class="form-label") }}
+                            {{ form.reason(class="form-control" + (" is-invalid" if form.reason.errors else "")) }}
+                            {% for error in form.reason.errors %}
+                                <div class="invalid-feedback">{{ error }}</div>
+                            {% endfor %}
+                            <small class="form-text text-muted">Please provide a detailed reason for your leave request</small>
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Request
+                            </button>
+                            <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Leave Guidelines</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-info-circle text-info me-2"></i>
+                            <strong>Annual Leave:</strong> Plan in advance
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-thermometer-half text-warning me-2"></i>
+                            <strong>Sick Leave:</strong> Medical certificate may be required
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-user text-primary me-2"></i>
+                            <strong>Personal Leave:</strong> For personal matters
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-exclamation-triangle text-danger me-2"></i>
+                            <strong>Emergency:</strong> For urgent situations
+                        </li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <h6>Important Notes:</h6>
+                    <ul class="small text-muted">
+                        <li>Submit requests at least 2 days in advance</li>
+                        <li>Emergency leaves can be submitted retroactively</li>
+                        <li>Check your leave balance before applying</li>
+                        <li>You can edit pending requests</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const startDate = document.getElementById('start_date');
+    const endDate = document.getElementById('end_date');
+    
+    function calculateDays() {
+        if (startDate.value && endDate.value) {
+            const start = new Date(startDate.value);
+            const end = new Date(endDate.value);
+            const diffTime = Math.abs(end - start);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+            
+            if (diffDays > 0) {
+                // Show calculated days
+                let daysInfo = document.getElementById('days-info');
+                if (!daysInfo) {
+                    daysInfo = document.createElement('small');
+                    daysInfo.id = 'days-info';
+                    daysInfo.className = 'text-info';
+                    endDate.parentNode.appendChild(daysInfo);
+                }
+                daysInfo.textContent = `Total days: ${diffDays}`;
+            }
+        }
+    }
+    
+    startDate.addEventListener('change', calculateDays);
+    endDate.addEventListener('change', calculateDays);
+});
+</script>
+{% endblock %}

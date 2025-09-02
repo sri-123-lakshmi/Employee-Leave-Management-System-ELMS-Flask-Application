@@ -1,0 +1,397 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1><i class="fas fa-tachometer-alt me-2"></i>Dashboard</h1>
+                <div class="text-muted">
+                    <i class="fas fa-calendar me-1"></i>{{ current_date }}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        {% if current_user.role == 'Admin' %}
+            <div class="col-md-3 mb-3">
+                <div class="card card-stat text-white h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Total Employees</h5>
+                                <h2 class="mb-0">{{ stats.total_employees }}</h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-users fa-2x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card card-stat text-white h-100" style="background: linear-gradient(45deg, #28a745, #20c997);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Pending Requests</h5>
+                                <h2 class="mb-0">{{ stats.pending_requests }}</h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-clock fa-2x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card card-stat text-white h-100" style="background: linear-gradient(45deg, #ffc107, #fd7e14);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Approved This Month</h5>
+                                <h2 class="mb-0">{{ stats.approved_requests_this_month }}</h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card card-stat text-white h-100" style="background: linear-gradient(45deg, #dc3545, #c82333);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Total This Year</h5>
+                                <h2 class="mb-0">{{ stats.total_requests_this_year }}</h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-calendar-year fa-2x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% elif current_user.role == 'Manager' %}
+            <div class="col-md-3 mb-3">
+                <div class="card card-stat text-white h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Team Size</h5>
+                                <h2 class="mb-0">{{ stats.team_size }}</h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-users fa-2x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card card-stat text-white h-100" style="background: linear-gradient(45deg, #28a745, #20c997);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Pending Approvals</h5>
+                                <h2 class="mb-0">{{ stats.pending_approvals }}</h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-clock fa-2x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card card-stat text-white h-100" style="background: linear-gradient(45deg, #ffc107, #fd7e14);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Approved This Month</h5>
+                                <h2 class="mb-0">{{ stats.approved_this_month }}</h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card card-stat text-white h-100" style="background: linear-gradient(45deg, #17a2b8, #138496);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">My Pending</h5>
+                                <h2 class="mb-0">{{ stats.my_pending_requests }}</h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-user-clock fa-2x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-md-3 mb-3">
+                <div class="card card-stat text-white h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Total Requests</h5>
+                                <h2 class="mb-0">{{ stats.total_requests }}</h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-file-alt fa-2x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card card-stat text-white h-100" style="background: linear-gradient(45deg, #ffc107, #fd7e14);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Pending</h5>
+                                <h2 class="mb-0">{{ stats.pending_requests }}</h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-clock fa-2x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card card-stat text-white h-100" style="background: linear-gradient(45deg, #28a745, #20c997);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Approved</h5>
+                                <h2 class="mb-0">{{ stats.approved_requests }}</h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-check-circle fa-2x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card card-stat text-white h-100" style="background: linear-gradient(45deg, #dc3545, #c82333);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <h5 class="card-title">Rejected</h5>
+                                <h2 class="mb-0">{{ stats.rejected_requests }}</h2>
+                            </div>
+                            <div class="align-self-center">
+                                <i class="fas fa-times-circle fa-2x opacity-75"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Main Content Row -->
+    <div class="row">
+        <!-- Recent Leave Requests -->
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Leave Requests
+                    </h5>
+                    {% if current_user.role == 'Employee' %}
+                        <a href="{{ url_for('leave.apply') }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus me-1"></i>Apply for Leave
+                        </a>
+                    {% elif current_user.role in ['Manager', 'Admin'] %}
+                        <a href="{{ url_for('leave.requests') }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-tasks me-1"></i>Manage Requests
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if recent_requests %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Type</th>
+                                        <th>Dates</th>
+                                        <th>Days</th>
+                                        <th>Status</th>
+                                        <th>Applied</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for request in recent_requests %}
+                                        <tr>
+                                            <td>
+                                                <strong>{{ request.employee.full_name }}</strong>
+                                                {% if request.employee != current_user %}
+                                                    <br><small class="text-muted">{{ request.employee.username }}</small>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-info">{{ request.leave_type }}</span>
+                                                {% if request.is_emergency %}
+                                                    <span class="badge bg-warning">Emergency</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <small>
+                                                    {{ request.start_date.strftime('%b %d') }} - 
+                                                    {{ request.end_date.strftime('%b %d, %Y') }}
+                                                </small>
+                                            </td>
+                                            <td>{{ request.total_days }}</td>
+                                            <td>
+                                                {% set status_class = {
+                                                    'Pending': 'warning',
+                                                    'Approved': 'success',
+                                                    'Rejected': 'danger',
+                                                    'Cancelled': 'secondary'
+                                                } %}
+                                                <span class="badge bg-{{ status_class[request.status] }}">
+                                                    {{ request.status }}
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <small>{{ request.applied_on.strftime('%b %d, %Y') }}</small>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-inbox fa-3x mb-3"></i>
+                            <p>No leave requests found.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Leave Balances -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>My Leave Balance
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if leave_balances %}
+                        {% for balance in leave_balances %}
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <strong>{{ balance.leave_type }}</strong>
+                                    <span class="text-muted">{{ balance.remaining_days }} / {{ balance.total_days }}</span>
+                                </div>
+                                {% set percentage = (balance.remaining_days / balance.total_days * 100) if balance.total_days > 0 else 0 %}
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar {% if percentage > 60 %}bg-success{% elif percentage > 30 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                         style="width: {{ percentage }}%"></div>
+                                </div>
+                                <small class="text-muted">{{ balance.used_days }} days used</small>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted">
+                            <i class="fas fa-calendar-times fa-2x mb-2"></i>
+                            <p class="mb-0">No leave balances configured.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('leave.apply') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Apply for Leave
+                        </a>
+                        <a href="{{ url_for('leave.my_requests') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-list me-2"></i>View My Requests
+                        </a>
+                        <a href="{{ url_for('main.profile') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-user me-2"></i>My Profile
+                        </a>
+                        {% if current_user.role in ['Manager', 'Admin'] %}
+                            <a href="{{ url_for('leave.requests') }}" class="btn btn-outline-success">
+                                <i class="fas fa-tasks me-2"></i>Pending Approvals
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Department Statistics (Admin only) -->
+    {% if current_user.role == 'Admin' and dept_stats %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Department-wise Leave Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Total Requests</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for dept, total in dept_stats %}
+                                    <tr>
+                                        <td>{{ dept or 'Unassigned' }}</td>
+                                        <td>{{ total }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+    // Set current date
+    document.addEventListener('DOMContentLoaded', function() {
+        const now = new Date();
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        const dateElement = document.querySelector('.text-muted .fas.fa-calendar').parentElement;
+        if (dateElement) {
+            dateElement.innerHTML = '<i class="fas fa-calendar me-1"></i>' + now.toLocaleDateString('en-US', options);
+        }
+    });
+</script>
+{% endblock %}
